@@ -212,7 +212,7 @@ const App = () => {
           </div>
 
           <div
-            className="filter-bar mb-4 flex items-center gap-2 overflow-x-auto pb-2"
+            className="filter-bar mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 pb-2"
             role="group"
             aria-label="Filter hooks by category"
           >

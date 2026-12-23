@@ -331,15 +331,6 @@
 }
 
 /* Category Filter Bar */
-.filter-bar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.filter-bar::-webkit-scrollbar {
-  display: none;
-}
-
 .filter-pill {
   flex-shrink: 0;
   cursor: pointer;
