@@ -2,7 +2,6 @@ import LessonLayout from "../../components/LessonLayout";
 import Practice from "./Practice";
 import Remember from "./Remember";
 import Understand from "./Understand";
-import "./UseState.css";
 
 // Every lesson has the same three stages: understand the idea, practise it, remember it.
 const UseStateLesson = () => (

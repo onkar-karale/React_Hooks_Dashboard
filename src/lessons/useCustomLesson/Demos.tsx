@@ -1,4 +1,19 @@
 import { useEffect, useState } from "react";
+import { DemoCard } from "../../components/ui/DemoCard";
+
+const customHookCode = `function useSimulatedFetch(dataType) {
+  const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setResult({ dataType, data: loadItems(dataType) });
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [dataType]);
+
+  const loading = result?.dataType !== dataType;
+  return { data: loading ? [] : result.data, loading };
+}`;
 
 // The Custom Hook (normally in a separate file like hooks/useFetch.ts)
 function useSimulatedFetch(dataType: "users" | "posts") {
@@ -39,8 +54,12 @@ export function CustomHookDemo() {
   const { data, loading } = useSimulatedFetch(dataType);
 
   return (
-    <div className="demo custom-demo">
-      <div className="demo-header">
+    <DemoCard
+      code={customHookCode}
+      liveLabel={`dataType = "${dataType}"`}
+      className="!border-border-subtle !bg-surface-2 !p-6 !pt-[42px]"
+    >
+      <div className="mb-5 flex gap-3 border-b border-border-subtle pb-5">
         <button
           className={dataType === "users" ? "selected" : ""}
           onClick={() => setDataType("users")}
@@ -55,21 +74,29 @@ export function CustomHookDemo() {
         </button>
       </div>
 
-      <div className="data-display">
+      <div className="min-h-[140px] rounded-lg border border-border-subtle bg-surface p-5">
         {loading ? (
-          <div className="skeleton-loader">
-            <div className="skeleton-line" />
-            <div className="skeleton-line" />
-            <div className="skeleton-line" />
+          <div className="flex flex-col gap-3">
+            {[0, 1, 2].map((key) => (
+              <div
+                key={key}
+                className="h-[46px] animate-loading-pulse rounded-md bg-[linear-gradient(90deg,var(--color-bg)_25%,var(--color-surface-2)_50%,var(--color-bg)_75%)] bg-[length:200%_100%]"
+              />
+            ))}
           </div>
         ) : (
-          <ul className="data-list">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {data.map((item, index) => (
-              <li key={index}>{item}</li>
+              <li
+                key={index}
+                className="rounded-md border border-border-subtle bg-bg px-4 py-3 font-medium text-heading"
+              >
+                {item}
+              </li>
             ))}
           </ul>
         )}
       </div>
-    </div>
+    </DemoCard>
   );
 }

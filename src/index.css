@@ -1,377 +1,298 @@
-/* ============================================================
-   1. COLOUR PALETTE: the ONLY place colours are defined.
-   Every other file uses var(--name). Never type a hex colour anywhere else.
-   ============================================================ */
-:root {
-  color-scheme: dark;
+@import "tailwindcss";
 
+@theme {
   /* Surfaces */
-  --bg: #0b1020;
-  --sidebar: #0f1530;
-  --surface: #121a2f;
-  --surface-2: #18223d;
-  --border: #26324f;
+  --color-bg: #0b1020;
+  --color-sidebar: #0f1530;
+  --color-surface: #121a2f;
+  --color-surface-2: #18223d;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-glass: rgba(18, 26, 47, 0.72);
 
   /* Text */
-  --text: #e5e7ef;
-  --muted: #94a3b8;
-  --heading: #ffffff;
-  --accent: #a5b4fc;
-  --on-primary: #ffffff;
+  --color-text: #e5e7ef;
+  --color-muted: #94a3b8;
+  --color-heading: #ffffff;
+  --color-accent: #a5b4fc;
+  --color-on-primary: #ffffff;
 
   /* Brand */
-  --primary: #6366f1;
-  --primary-soft: rgba(99, 102, 241, 0.12);
-  --primary-faint: rgba(99, 102, 241, 0.08);
-  --primary-hover: rgba(99, 102, 241, 0.25);
+  --color-primary: #6366f1;
+  --color-primary-soft: rgba(99, 102, 241, 0.12);
+  --color-primary-faint: rgba(99, 102, 241, 0.08);
+  --color-primary-hover: rgba(99, 102, 241, 0.25);
 
-  /* Status and highlight colours */
-  --success: #86efac;
-  --success-soft: rgba(34, 197, 94, 0.15);
-  --danger: #fca5a5;
-  --danger-soft: rgba(239, 68, 68, 0.15);
-  --warning: #fcd34d;
-  --warning-soft: rgba(250, 204, 21, 0.07);
-  --warning-border: rgba(250, 204, 21, 0.35);
-  --info: #93c5fd;
-  --violet: #c084fc;
+  /* Status & highlight */
+  --color-success: #86efac;
+  --color-success-soft: rgba(34, 197, 94, 0.15);
+  --color-danger: #fca5a5;
+  --color-danger-soft: rgba(239, 68, 68, 0.15);
+  --color-warning: #fcd34d;
+  --color-warning-soft: rgba(250, 204, 21, 0.07);
+  --color-warning-border: rgba(250, 204, 21, 0.35);
+  --color-info: #93c5fd;
+  --color-violet: #c084fc;
 
   /* Code */
-  --code-bg: #070b16;
-  --code-text: #e2e8f0;
-  --inline-code-bg: rgba(99, 102, 241, 0.18);
-  --inline-code-text: #c7d2fe;
+  --color-code-bg: #070b16;
+  --color-code-text: #e2e8f0;
+  --color-inline-code-bg: rgba(99, 102, 241, 0.18);
+  --color-inline-code-text: #c7d2fe;
+
+  /* Animations */
+  --animate-lesson-in: lesson-in 0.35s ease;
+  --animate-render-flash: render-flash 0.7s ease;
+  --animate-loading-pulse: loading-pulse 1.5s infinite;
 }
 
-/* ============================================================
-   2. BASE
-   ============================================================ */
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.55;
-}
-code,
-pre {
-  font-family:
-    ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
-}
-code {
-  background: var(--inline-code-bg);
-  color: var(--inline-code-text);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 0.88em;
-}
-.small {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-.color-line {
-  font-size: 1.15rem;
-}
-.ml {
-  margin-left: 8px;
-} /* tiny utility: replaces inline margin styles */
-
-/* ============================================================
-   3. LAYOUT (the shell in App.tsx)
-   ============================================================ */
-.layout {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100vh;
-}
-aside {
-  background: var(--sidebar);
-  border-right: 1px solid var(--border);
-  padding: 20px 14px;
-  position: sticky;
-  top: 0;
-  align-self: start;
-  height: 100vh;
-  overflow-y: auto;
-}
-aside h1 {
-  font-size: 1.1rem;
-  margin: 0 0 16px 6px;
-  color: var(--heading);
-}
-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-nav button {
-  text-align: left;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font: inherit;
-}
-nav button:hover {
-  background: var(--primary-soft);
-  color: var(--text);
-}
-nav button.active {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-main {
-  padding: 32px;
-  max-width: 100%;
-  min-width: 0;
-}
-@media (max-width: 760px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
+@keyframes lesson-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
-  aside {
-    position: static;
-    height: auto;
-  }
-  main {
-    padding: 16px;
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* ============================================================
-   4. SHARED LESSON STYLES (used by every lesson)
-   ============================================================ */
-article h2 {
-  margin: 0 0 4px;
-  color: var(--accent);
-}
-.summary {
-  margin: 0 0 20px;
-  color: var(--muted);
-}
-.lesson-body {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 20px;
-  border-radius: 12px;
-  min-width: 0;
+@keyframes render-flash {
+  0% {
+    box-shadow:
+      0 0 0 1px rgba(165, 180, 252, 0.95),
+      0 0 26px rgba(99, 102, 241, 0.55);
+    border-color: rgba(165, 180, 252, 0.95);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
 }
 
-.example {
-  margin-bottom: 22px;
-  padding-bottom: 18px;
-  border-bottom: 1px dashed var(--border);
-}
-.example:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-.example h3 {
-  margin: 0 0 8px;
-  font-size: 1rem;
-  color: var(--heading);
-}
-.example h4 {
-  margin: 14px 0 4px;
-  color: var(--accent);
+@keyframes loading-pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
-.lesson-body button {
-  padding: 8px 14px;
-  margin: 0 8px 6px 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-.lesson-body button:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary);
-}
-.lesson-body input {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-}
-.lesson-body input:focus {
-  outline: 2px solid var(--primary);
-  border-color: transparent;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family:
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      sans-serif;
+    background:
+      radial-gradient(
+        1000px 480px at 0% -10%,
+        rgba(99, 102, 241, 0.2),
+        transparent 55%
+      ),
+      var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  code,
+  pre {
+    font-family:
+      ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+
+  code {
+    @apply rounded bg-inline-code-bg px-1.5 py-px text-[0.88em] text-inline-code-text;
+  }
+
+  pre {
+    @apply mt-2 max-w-full overflow-x-auto whitespace-pre rounded-lg border border-border-subtle bg-code-bg p-3 text-[0.78rem] leading-[1.55] text-code-text;
+  }
+
+  pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
 }
 
-.anatomy {
-  font-size: 1rem;
-}
-.t-kw {
-  color: var(--violet);
-}
-.t-value {
-  color: var(--success);
-  font-weight: 700;
-}
-.t-setter {
-  color: var(--danger);
-  font-weight: 700;
-}
-.t-hook {
-  color: var(--info);
-  font-weight: 700;
-}
-.t-init {
-  color: var(--warning);
-  font-weight: 700;
+.is-flashing {
+  animation: render-flash 0.7s ease;
 }
 
-.log {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-.log li {
-  padding: 4px 0;
-  border-bottom: 1px solid var(--border);
-}
+/* Shared lesson prose & element primitives (all Tailwind utilities via @apply) */
+@layer components {
+  .small {
+    @apply text-[0.8rem] text-muted;
+  }
+  .color-line {
+    @apply text-[1.15rem];
+  }
+  .ml {
+    @apply ml-2;
+  }
 
-/* the active choice in a row of buttons */
-.lesson-body button.selected {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: var(--primary);
-}
+  .lesson-body button {
+    @apply mr-2 mb-1.5 cursor-pointer rounded-lg border border-border-subtle bg-surface-2 px-3.5 py-2 font-[inherit] text-text transition-colors duration-150 hover:border-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .lesson-body button.selected {
+    @apply border-primary bg-primary text-on-primary;
+  }
+  .lesson-body input {
+    @apply rounded-lg border border-border-subtle bg-surface-2 px-2.5 py-2 font-[inherit] text-text focus:border-transparent focus:outline-2 focus:outline-primary;
+  }
+  .lesson-body .chip button {
+    @apply m-0 rounded-full px-2.25 py-0;
+  }
 
-pre {
-  background: var(--code-bg);
-  color: var(--code-text);
-  border: 1px solid var(--border);
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  line-height: 1.55;
-  overflow-x: auto;
-  max-width: 100%;
-  margin: 8px 0 0;
-  white-space: pre;
-}
-pre code {
-  background: none;
-  color: inherit;
-  padding: 0;
-}
+  .example {
+    @apply mb-[22px] border-b border-dashed border-border-subtle pb-[18px] last:mb-0 last:border-b-0 last:pb-0;
+  }
+  .example h3 {
+    @apply m-0 mb-2 text-base font-bold text-heading;
+  }
+  .example h4 {
+    @apply mt-3.5 mb-1 font-bold text-accent;
+  }
 
-.note {
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: var(--primary-soft);
-  border-left: 4px solid var(--primary);
-  border-radius: 6px;
-  font-size: 0.92rem;
-}
-.demo {
-  margin-top: 10px;
-  padding: 14px;
-  background: var(--primary-faint);
-  border: 1px dashed var(--primary);
-  border-radius: 10px;
-  min-width: 0;
-}
-.demo p {
-  margin: 6px 0;
-}
-
-.compare {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 8px;
-}
-.compare > * {
-  min-width: 0;
-}
-@media (max-width: 760px) {
+  .note {
+    @apply mt-3 rounded-[10px] border border-border-subtle border-l-4 border-l-primary bg-primary/10 px-4 py-3.5 text-[0.95rem] backdrop-blur-[10px];
+  }
+  .demo p {
+    @apply my-1.5;
+  }
   .compare {
-    grid-template-columns: minmax(0, 1fr);
+    @apply mt-2 grid grid-cols-1 gap-3 md:grid-cols-2;
   }
-}
+  .compare > * {
+    @apply min-w-0;
+  }
 
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  margin-bottom: 6px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.badge.good {
-  background: var(--success-soft);
-  color: var(--success);
-}
-.badge.bad {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
+  .badge {
+    @apply mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold;
+  }
+  .badge.good {
+    @apply bg-success-soft text-success;
+  }
+  .badge.bad {
+    @apply bg-danger-soft text-danger;
+  }
 
-.rule {
-  margin: 16px 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--primary-faint);
-}
-.rule h4 {
-  margin: 0 0 4px;
-  color: var(--accent);
-}
+  .rule {
+    @apply my-4 rounded-[10px] border border-border-subtle bg-primary-faint px-3.5 py-3;
+  }
+  .rule h4 {
+    @apply m-0 mb-1 text-accent;
+  }
 
-.slots {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-  margin-top: 8px;
-  display: block;
-  overflow-x: auto;
-}
-.slots th {
-  background: var(--primary);
-  color: var(--on-primary);
-  text-align: left;
-  padding: 6px 8px;
-}
-.slots td {
-  border: 1px solid var(--border);
-  padding: 6px 8px;
-}
+  .slots {
+    @apply mt-2 block w-full border-collapse overflow-x-auto text-[0.85rem];
+  }
+  .slots th {
+    @apply bg-primary px-2 py-1.5 text-left text-on-primary;
+  }
+  .slots td {
+    @apply border border-border-subtle px-2 py-1.5;
+  }
 
-.recap {
-  background: var(--warning-soft);
-  border: 1px solid var(--warning-border);
-  border-radius: 10px;
-  padding: 6px 16px;
-}
+  .recap {
+    @apply rounded-xl border border-warning-border bg-warning-soft px-[18px] py-2 backdrop-blur-[10px];
+  }
+  .recap ul {
+    @apply mt-2 mb-3 list-disc pl-5;
+  }
+  .recap li {
+    @apply mb-1.5;
+  }
 
-.steps {
-  margin: 8px 0 12px;
-  padding-left: 22px;
-}
-.steps li {
-  margin-bottom: 6px;
+  .steps {
+    @apply mt-2 mb-3 list-decimal pl-[22px];
+  }
+  .steps li {
+    @apply mb-1.5;
+  }
+
+  .anatomy {
+    @apply text-base;
+  }
+  .t-kw {
+    @apply text-violet;
+  }
+  .t-value {
+    @apply font-bold text-success;
+  }
+  .t-setter {
+    @apply font-bold text-danger;
+  }
+  .t-hook {
+    @apply font-bold text-info;
+  }
+  .t-init {
+    @apply font-bold text-warning;
+  }
+
+  .log {
+    @apply mt-1.5 list-none p-0 font-mono text-[0.8rem] text-muted;
+  }
+  .log li {
+    @apply border-b border-border-subtle py-1;
+  }
+
+  /* Lesson-specific prose helpers */
+  .stage {
+    @apply mb-9 last:mb-0;
+  }
+  .stage-title {
+    @apply m-0 mb-[18px] flex items-center gap-2.5 border-b border-border-subtle pb-2.5 text-[1.2rem] font-bold text-heading;
+  }
+  .stage-num {
+    @apply inline-grid h-7 w-7 place-items-center rounded-full bg-primary text-[0.9rem] text-on-primary;
+  }
+  .stage-goal {
+    @apply text-[0.85rem] font-normal text-muted;
+  }
+  .three-steps {
+    @apply mt-3 grid grid-cols-1 gap-3 md:grid-cols-3;
+  }
+  .three-steps > div {
+    @apply rounded-[10px] border border-border-subtle bg-primary-faint px-3.5 py-3;
+  }
+  .three-steps h4 {
+    @apply m-0 mb-1 text-accent;
+  }
+  .three-steps p {
+    @apply m-0 text-[0.88rem];
+  }
+  .mistake-why {
+    @apply mt-1 mb-2;
+  }
+  .takeaway {
+    @apply m-0 py-2.5 font-bold text-warning;
+  }
+  .ref-obj {
+    @apply inline-block rounded-lg border border-dashed border-primary bg-code-bg px-3 py-1.5 font-mono text-[0.95rem] text-code-text;
+  }
+  .ref-obj b {
+    @apply text-success;
+  }
+  .readout {
+    @apply mt-2 rounded-md border-l-[3px] border-l-primary bg-primary-faint px-3 py-2;
+  }
+  .readout strong {
+    @apply text-accent;
+  }
+  pre.bad-code {
+    @apply border-danger-soft;
+  }
+  pre.good-code {
+    @apply border-success-soft;
+  }
 }

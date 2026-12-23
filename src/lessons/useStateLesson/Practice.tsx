@@ -183,15 +183,15 @@ setCar((prev) => ({ ...prev, color: "blue" }));
     <div className="example">
       <h3>8. Updating from the previous value</h3>
       <p>
-        Both buttons below call the setter <strong>three times</strong> to add
-        3. Click each one and watch the numbers:
+        The button below calls the setter <strong>three times</strong> to add
+        3. Try the working version, then the common mistake:
       </p>
       <PreviousStateDemo />
       <div className="note">
-        <strong>Why the left one adds only 1:</strong> inside one click,{" "}
+        <strong>Why the common mistake adds only 1:</strong> inside one click,{" "}
         <code>count</code> is a frozen number (a photograph taken at the start
         of the render). Three calls of <code>count + 1</code> are three copies
-        of the same instruction: "set it to 1". The right one passes a{" "}
+        of the same instruction: "set it to 1". The working version passes a{" "}
         <strong>function</strong>, and React feeds each call the latest value.
       </div>
       <Code>{`// Rule: if the new value DEPENDS on the old value, pass a function.

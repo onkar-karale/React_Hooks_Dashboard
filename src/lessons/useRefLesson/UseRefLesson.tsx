@@ -2,7 +2,6 @@ import LessonLayout from "../../components/LessonLayout";
 import Practice from "./Practice";
 import Remember from "./Remember";
 import Understand from "./Understand";
-import "./UseRef.css";
 
 const UseRefLesson = () => {
   return (

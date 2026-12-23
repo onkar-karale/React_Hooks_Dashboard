@@ -1,32 +1,142 @@
 import { useEffect, useRef, useState } from "react";
+import { Callout } from "../../components/ui/Callout";
+import { DemoCard } from "../../components/ui/DemoCard";
+import {
+  VersionToggle,
+  type DemoVersion,
+} from "../../components/ui/VersionToggle";
+
+const renderCountCode = `// Working: useRef counts without causing re-renders
+const renders = useRef(0);
+useEffect(() => {
+  renders.current += 1;
+});
+
+// Common mistake: setState inside useEffect loops!
+const [renders, setRenders] = useState(0);
+useEffect(() => {
+  setRenders((c) => c + 1); // infinite loop!
+});`;
+
+const threeWayCode = `const [stateCount, setStateCount] = useState(0);
+const refCount = useRef(0);
+const plainCount = 0;
+
+// State: remembers AND redraws
+setStateCount(stateCount + 1);
+
+// Ref: remembers, NEVER redraws
+refCount.current += 1;`;
+
+const focusCode = `const inputRef = useRef<HTMLInputElement>(null);
+
+<input ref={inputRef} defaultValue="Hello, ref!" />
+<button onClick={() => inputRef.current?.focus()}>Focus</button>
+<button onClick={() => inputRef.current?.select()}>Select</button>`;
+
+const previousCode = `const [value, setValue] = useState("");
+const [previousValue, setPreviousValue] = useState("");
+
+const handleChange = (next: string) => {
+  setPreviousValue(value);
+  setValue(next);
+};`;
+
+const stopwatchCode = `const timerId = useRef<number | null>(null);
+
+const start = () => {
+  if (timerId.current !== null) return;
+  timerId.current = window.setInterval(() => {
+    setSeconds((s) => s + 1);
+  }, 1000);
+};
+
+const stop = () => {
+  if (timerId.current !== null) {
+    clearInterval(timerId.current);
+    timerId.current = null;
+  }
+};`;
+
+const readOnSubmitCode = `const nameRef = useRef<HTMLInputElement>(null);
+const [greeting, setGreeting] = useState("");
+
+<input ref={nameRef} placeholder="Your name" />
+<button onClick={() => setGreeting(nameRef.current?.value ?? "")}>
+  Say hello
+</button>`;
+
+const MAX_SAFE_LOOPS = 5;
 
 /* ============================================================
    DEMO 1: Counting renders (the job state can't do)
    ============================================================ */
 export function RenderCountDemo() {
+  const [version, setVersion] = useState<DemoVersion>("working");
   const [text, setText] = useState("");
   const [updatesObserved, setUpdatesObserved] = useState(0);
+  const [loopCount, setLoopCount] = useState(0);
+
+  // Safely demonstrate the infinite-loop mistake with a hard cap
+  useEffect(() => {
+    if (version !== "mistake" || loopCount >= MAX_SAFE_LOOPS) return;
+    const id = window.setTimeout(() => {
+      setLoopCount((c) => c + 1);
+    }, 180);
+    return () => window.clearTimeout(id);
+  }, [version, loopCount]);
+
+  const choose = (next: DemoVersion) => {
+    setVersion(next);
+    if (next === "mistake") setLoopCount(0);
+  };
 
   return (
-    <div className="demo">
-      <p>Type in the box and watch the counter:</p>
-      <input
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setUpdatesObserved((count) => count + 1);
-        }}
-        placeholder="Type anything..."
-        aria-label="Type to cause renders"
-      />
-      <p className="readout">
-        Updates observed: <strong>{updatesObserved}</strong>
-      </p>
-      <p className="small">
-        The counter tracks input changes directly in the event handler. It
-        starts at 0 and does not count the initial render.
-      </p>
-    </div>
+    <DemoCard
+      code={renderCountCode}
+      liveLabel={
+        version === "mistake"
+          ? `loop guard: ${loopCount}/${MAX_SAFE_LOOPS}`
+          : `updates = ${updatesObserved}`
+      }
+      highlightLine={version === "mistake" ? 10 : 4}
+    >
+      <VersionToggle value={version} onChange={choose} />
+      {version === "working" ? (
+        <>
+          <p>Type in the box and watch the counter:</p>
+          <input
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setUpdatesObserved((count) => count + 1);
+            }}
+            placeholder="Type anything..."
+            aria-label="Type to cause renders"
+          />
+          <p className="readout">
+            Updates observed: <strong>{updatesObserved}</strong>
+          </p>
+          <p className="small">
+            The counter tracks input changes directly in the event handler. It
+            starts at 0 and does not count the initial render.
+          </p>
+        </>
+      ) : (
+        <div className="rounded-[10px] border border-border-subtle bg-code-bg/35 p-3">
+          <p className="readout">
+            Simulated state renders: <strong>{loopCount}</strong> /{" "}
+            {MAX_SAFE_LOOPS}
+          </p>
+          <button onClick={() => setLoopCount(0)}>Replay capped loop</button>
+          <Callout tone="danger">
+            {loopCount >= MAX_SAFE_LOOPS
+              ? `Safety guard stopped at ${MAX_SAFE_LOOPS} renders. Storing a render counter in useState and updating it inside useEffect causes an infinite loop — use useRef instead.`
+              : "Updating state inside useEffect triggers another render, which updates state again..."}
+          </Callout>
+        </div>
+      )}
+    </DemoCard>
   );
 }
 
@@ -41,19 +151,26 @@ export function ThreeWayDemo() {
   const plainCount = 0; // a normal variable: reborn as 0 on every render
 
   return (
-    <div className="demo">
-      <div className="tri">
-        <div className="tri-card state">
-          <h4>useState</h4>
-          <p className="small">Remembers and redraws</p>
-          <div className="tri-value">{stateCount}</div>
+    <DemoCard
+      code={threeWayCode}
+      liveLabel={`state = ${stateCount} · shown ref = ${displayedRefCount}`}
+    >
+      <div className="my-2.5 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="min-w-0 rounded-[10px] border border-border-subtle bg-surface p-3">
+          <h4 className="m-0 mb-0.5 text-accent">useState</h4>
+          <p className="small m-0 mb-2">Remembers and redraws</p>
+          <div className="mt-1.5 mb-2.5 font-mono text-[2rem] font-bold text-success">
+            {stateCount}
+          </div>
           <button onClick={() => setStateCount(stateCount + 1)}>+1</button>
         </div>
 
-        <div className="tri-card ref">
-          <h4>useRef</h4>
-          <p className="small">Remembers, never redraws</p>
-          <div className="tri-value">{displayedRefCount}</div>
+        <div className="min-w-0 rounded-[10px] border border-border-subtle bg-surface p-3">
+          <h4 className="m-0 mb-0.5 text-accent">useRef</h4>
+          <p className="small m-0 mb-2">Remembers, never redraws</p>
+          <div className="mt-1.5 mb-2.5 font-mono text-[2rem] font-bold text-warning">
+            {displayedRefCount}
+          </div>
           <button
             onClick={() => {
               refCount.current += 1;
@@ -63,10 +180,12 @@ export function ThreeWayDemo() {
           </button>
         </div>
 
-        <div className="tri-card plain">
-          <h4>plain variable</h4>
-          <p className="small">Forgets on every render</p>
-          <div className="tri-value">{plainCount}</div>
+        <div className="min-w-0 rounded-[10px] border border-border-subtle bg-surface p-3">
+          <h4 className="m-0 mb-0.5 text-accent">plain variable</h4>
+          <p className="small m-0 mb-2">Forgets on every render</p>
+          <div className="mt-1.5 mb-2.5 font-mono text-[2rem] font-bold text-danger">
+            {plainCount}
+          </div>
           <button
             onClick={() => {
               setRenderTick((tick) => tick + 1);
@@ -82,12 +201,12 @@ export function ThreeWayDemo() {
       </button>
 
       <div className="note">
-        <strong>Try this:</strong> click the ref's +1 a few times. The screen
-        does not move. Now click <em>Force a redraw</em>. The ref jumps to the
-        right number because it kept the count all along. The plain variable
+        <strong>Try this:</strong> click the ref's +1 a few times. The Render
+        badge stays still! Now click <em>Force a redraw</em>. The ref jumps to
+        the right number because it kept the count all along. The plain variable
         resets to 0, and state updates instantly.
       </div>
-    </div>
+    </DemoCard>
   );
 }
 
@@ -98,7 +217,7 @@ export function FocusDemo() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="demo">
+    <DemoCard code={focusCode} liveLabel="DOM ref">
       <input
         ref={inputRef}
         defaultValue="Hello, ref!"
@@ -118,7 +237,7 @@ export function FocusDemo() {
           Clear and focus
         </button>
       </p>
-    </div>
+    </DemoCard>
   );
 }
 
@@ -130,7 +249,7 @@ export function PreviousDemo() {
   const [previousValue, setPreviousValue] = useState("");
 
   return (
-    <div className="demo">
+    <DemoCard code={previousCode} liveLabel={`prev = "${previousValue || ""}"`}>
       <input
         value={value}
         onChange={(e) => {
@@ -146,7 +265,7 @@ export function PreviousDemo() {
       <p className="readout">
         Previous value: <strong>{previousValue || "(empty)"}</strong>
       </p>
-    </div>
+    </DemoCard>
   );
 }
 
@@ -191,8 +310,10 @@ export function StopwatchDemo() {
   }, []);
 
   return (
-    <div className="demo">
-      <span className="stopwatch">{format(seconds)}</span>
+    <DemoCard code={stopwatchCode} liveLabel={format(seconds)}>
+      <span className="mr-3 mb-1.5 inline-block min-w-[140px] rounded-[10px] border border-border-subtle bg-code-bg px-4 py-2 text-center font-mono text-[2rem] text-success">
+        {format(seconds)}
+      </span>
       <button onClick={start} disabled={running}>
         Start
       </button>
@@ -204,7 +325,7 @@ export function StopwatchDemo() {
         The seconds are state (the screen must show them). The timer id is a ref
         (the screen never shows it, but we must remember it to stop the clock).
       </p>
-    </div>
+    </DemoCard>
   );
 }
 
@@ -216,7 +337,10 @@ export function ReadOnSubmitDemo() {
   const [greeting, setGreeting] = useState("");
 
   return (
-    <div className="demo">
+    <DemoCard
+      code={readOnSubmitCode}
+      liveLabel={greeting ? `"${greeting}"` : "uncontrolled"}
+    >
       <input ref={nameRef} placeholder="Your name" aria-label="Your name" />
       <button onClick={() => setGreeting(nameRef.current?.value ?? "")}>
         Say hello
@@ -228,6 +352,6 @@ export function ReadOnSubmitDemo() {
         Typing in this box causes zero re-renders. The value is read from the
         DOM only when you click.
       </p>
-    </div>
+    </DemoCard>
   );
 }

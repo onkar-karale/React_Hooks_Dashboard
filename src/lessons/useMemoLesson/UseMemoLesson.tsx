@@ -2,7 +2,6 @@ import LessonLayout from "../../components/LessonLayout";
 import Understand from "./Understand";
 import Practice from "./Practice";
 import Remember from "./Remember";
-import "./UseMemo.css";
 
 export default function UseMemoLesson() {
   return (

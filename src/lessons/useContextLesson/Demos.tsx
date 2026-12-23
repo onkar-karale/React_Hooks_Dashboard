@@ -1,4 +1,59 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { DemoCard } from "../../components/ui/DemoCard";
+
+const drillingCode = `// With props: middle components carry user
+<Component2 user={user} />
+
+// With context: skip the middlemen
+const UserContext = createContext("Linus");
+const user = useContext(UserContext);`;
+
+const broadcastCode = `const UserContext = createContext("nobody");
+
+function App() {
+  const [user, setUser] = useState("Linus");
+  return (
+    <UserContext.Provider value={user}>
+      <MiddleBox /> {/* 0 props */}
+    </UserContext.Provider>
+  );
+}
+
+function LeafBox() {
+  const user = useContext(UserContext);
+  return <p>Hello {user} again!</p>;
+}`;
+
+const themeCode = `const ThemeContext = createContext(null);
+
+function ThemeProvider({ children }) {
+  const [mode, setMode] = useState("dark");
+  const toggle = () =>
+    setMode((m) => (m === "dark" ? "light" : "dark"));
+  return (
+    <ThemeContext.Provider value={{ mode, toggle }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}`;
+
+const defaultValueCode = `const GreetingContext = createContext("Guest");
+
+function Greeting() {
+  const who = useContext(GreetingContext);
+  return <p>Hello, {who}!</p>;
+}`;
+
+const nearestCode = `const LevelContext = createContext(0);
+
+function Section({ children }) {
+  const level = useContext(LevelContext);
+  return (
+    <LevelContext.Provider value={level + 1}>
+      {children}
+    </LevelContext.Provider>
+  );
+}`;
 
 /* ============================================================
    DEMO 1: Prop drilling vs context (a visual explainer)
@@ -25,17 +80,33 @@ const tagText = (role: Role, mode: Mode) => {
 
 type LayerProps = { depth: number; mode: Mode; user: string };
 
+const ROLE_BOX: Record<Role, string> = {
+  owns: "border-success bg-surface",
+  relay: "border-warning bg-warning-soft",
+  ignores: "border-dashed border-border-subtle bg-surface",
+  uses: "border-info bg-surface",
+};
+
+const ROLE_TAG: Record<Role, string> = {
+  owns: "bg-success-soft text-success",
+  relay: "bg-warning-soft text-warning",
+  ignores: "bg-primary-soft text-accent",
+  uses: "bg-primary-soft text-info",
+};
+
 function Layer({ depth, mode, user }: LayerProps) {
   const role = roleOf(depth, mode);
   const isBottom = depth === LEVELS.length - 1;
   return (
-    <div className={`chain-box ${role}`}>
-      <div className="chain-label">
+    <div className={`mt-2 rounded-[10px] border px-3 py-2.5 ${ROLE_BOX[role]}`}>
+      <div className="flex flex-wrap items-center gap-2">
         <strong>{LEVELS[depth]}</strong>
-        <span className={`chain-tag ${role}`}>{tagText(role, mode)}</span>
+        <span className={`rounded-full px-2 py-0.5 text-[0.72rem] ${ROLE_TAG[role]}`}>
+          {tagText(role, mode)}
+        </span>
       </div>
       {isBottom ? (
-        <p>Hello {user} again!</p>
+        <p className="mt-1.5 mb-0">Hello {user} again!</p>
       ) : (
         <Layer depth={depth + 1} mode={mode} user={user} />
       )}
@@ -50,7 +121,7 @@ export function DrillingDemo() {
   const relays = mode === "props" ? LEVELS.length - 2 : 0;
 
   return (
-    <div className="demo">
+    <DemoCard code={drillingCode} liveLabel={`mode = ${mode} · relays = ${relays}`}>
       <div>
         <button
           className={mode === "props" ? "selected" : ""}
@@ -65,15 +136,15 @@ export function DrillingDemo() {
           With context
         </button>
       </div>
-      <p className="counter">
+      <p className="mt-2.5 mb-2 text-[0.85rem] text-muted">
         Middle components forced to carry <code>user</code> without needing it:{" "}
-        <strong>{relays}</strong>
+        <strong className="text-base text-warning">{relays}</strong>
       </p>
       <button onClick={() => setI((i + 1) % NAMES.length)}>
         Change user (now: {user})
       </button>
       <Layer depth={0} mode={mode} user={user} />
-    </div>
+    </DemoCard>
   );
 }
 
@@ -85,10 +156,12 @@ const UserContext = createContext<string>("nobody");
 function MiddleBox() {
   // Notice: no props at all. This component does not know user exists.
   return (
-    <div className="chain-box ignores">
-      <div className="chain-label">
+    <div className={`mt-2 rounded-[10px] border px-3 py-2.5 ${ROLE_BOX.ignores}`}>
+      <div className="flex flex-wrap items-center gap-2">
         <strong>Component2</strong>
-        <span className="chain-tag">receives 0 props</span>
+        <span className={`rounded-full px-2 py-0.5 text-[0.72rem] ${ROLE_TAG.ignores}`}>
+          receives 0 props
+        </span>
       </div>
       <LeafBox />
     </div>
@@ -98,12 +171,14 @@ function MiddleBox() {
 function LeafBox() {
   const user = useContext(UserContext);
   return (
-    <div className="chain-box uses">
-      <div className="chain-label">
+    <div className={`mt-2 rounded-[10px] border px-3 py-2.5 ${ROLE_BOX.uses}`}>
+      <div className="flex flex-wrap items-center gap-2">
         <strong>Component3</strong>
-        <span className="chain-tag uses">useContext(UserContext)</span>
+        <span className={`rounded-full px-2 py-0.5 text-[0.72rem] ${ROLE_TAG.uses}`}>
+          useContext(UserContext)
+        </span>
       </div>
-      <p>Hello {user} again!</p>
+      <p className="mt-1.5 mb-0">Hello {user} again!</p>
     </div>
   );
 }
@@ -111,12 +186,12 @@ function LeafBox() {
 export function BroadcastDemo() {
   const [user, setUser] = useState("Linus");
   return (
-    <div className="demo">
+    <DemoCard code={broadcastCode} liveLabel={`user = "${user}"`}>
       <UserContext.Provider value={user}>
-        <div className="chain-box owns">
-          <div className="chain-label">
+        <div className={`mt-2 rounded-[10px] border px-3 py-2.5 ${ROLE_BOX.owns}`}>
+          <div className="flex flex-wrap items-center gap-2">
             <strong>Component1</strong>
-            <span className="chain-tag owns">
+            <span className={`rounded-full px-2 py-0.5 text-[0.72rem] ${ROLE_TAG.owns}`}>
               Provider broadcasting "{user}"
             </span>
           </div>
@@ -132,7 +207,7 @@ export function BroadcastDemo() {
           <MiddleBox />
         </div>
       </UserContext.Provider>
-    </div>
+    </DemoCard>
   );
 }
 
@@ -172,9 +247,15 @@ function ThemeButton() {
 function ThemeCard() {
   const { mode } = useTheme();
   return (
-    <div className={`theme-card ${mode}`}>
+    <div
+      className={`mt-2 rounded-[10px] border border-border-subtle p-3.5 transition-colors duration-200 ${
+        mode === "dark"
+          ? "bg-code-bg text-code-text"
+          : "bg-text text-bg"
+      }`}
+    >
       <strong>I am a card far away from the button.</strong>
-      <p>Current theme: {mode}</p>
+      <p className="mt-1 mb-0">Current theme: {mode}</p>
     </div>
   );
 }
@@ -182,10 +263,10 @@ function ThemeCard() {
 export function ThemeDemo() {
   return (
     <ThemeProvider>
-      <div className="demo">
+      <DemoCard code={themeCode} liveLabel="shared state + setter">
         <ThemeButton />
         <ThemeCard />
-      </div>
+      </DemoCard>
     </ThemeProvider>
   );
 }
@@ -207,7 +288,10 @@ function Greeting() {
 export function DefaultValueDemo() {
   const [wrapped, setWrapped] = useState(false);
   return (
-    <div className="demo">
+    <DemoCard
+      code={defaultValueCode}
+      liveLabel={wrapped ? "Provider ON" : "Provider OFF"}
+    >
       <button
         className={wrapped ? "selected" : ""}
         onClick={() => setWrapped(!wrapped)}
@@ -221,7 +305,7 @@ export function DefaultValueDemo() {
       ) : (
         <Greeting />
       )}
-    </div>
+    </DemoCard>
   );
 }
 
@@ -233,7 +317,7 @@ const LevelContext = createContext<number>(0);
 function LevelBadge({ label }: { label: string }) {
   const level = useContext(LevelContext);
   return (
-    <div className="chain-box uses">
+    <div className={`mt-2 rounded-[10px] border px-3 py-2.5 ${ROLE_BOX.uses}`}>
       {label}: level <strong>{level}</strong>
     </div>
   );
@@ -248,7 +332,7 @@ function Section({ children }: { children: ReactNode }) {
 
 export function NearestProviderDemo() {
   return (
-    <div className="demo">
+    <DemoCard code={nearestCode} liveLabel="nested Providers">
       <LevelBadge label="Outside every Section" />
       <Section>
         <LevelBadge label="Inside 1 Section" />
@@ -256,6 +340,6 @@ export function NearestProviderDemo() {
           <LevelBadge label="Inside 2 Sections" />
         </Section>
       </Section>
-    </div>
+    </DemoCard>
   );
 }

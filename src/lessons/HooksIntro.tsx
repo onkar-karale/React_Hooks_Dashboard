@@ -1,5 +1,30 @@
 import { useState } from "react";
 import LessonLayout from "../components/LessonLayout";
+import { DemoCard } from "../components/ui/DemoCard";
+import { RenderScope } from "../components/ui/RenderBadge";
+
+const colorDemoCode = `const [color, setColor] = useState("red");
+const colors = ["red", "blue", "pink", "green"];
+
+return (
+  <>
+    <p>My favorite color is {color}!</p>
+    {colors.map((c) => (
+      <button key={c} onClick={() => setColor(c)}>
+        {c}
+      </button>
+    ))}
+  </>
+);`;
+
+const whyHooksCode = `// Plain variable: does not trigger a redraw
+let plainClicks = 0;
+
+// useState: saves value AND triggers a redraw
+const [clicks, setClicks] = useState(0);
+<button onClick={() => setClicks((prev) => prev + 1)}>
+  Add click
+</button>`;
 
 /* ============================================================
    PART 1: What is a Hook? (the idea and the analogy)
@@ -37,16 +62,18 @@ const FavoriteColor = () => {
   return (
     <div className="example">
       <h3>2. A real Hook, running live</h3>
-      <p className="color-line">
-        My favorite color is <strong style={{ color }}>{color}</strong>!
-      </p>
+      <DemoCard code={colorDemoCode} liveLabel={`color = "${color}"`}>
+        <p className="color-line">
+          My favorite color is <strong style={{ color }}>{color}</strong>!
+        </p>
 
-      {colors.map((c) => (
-        // key helps React track each item in a list
-        <button key={c} type="button" onClick={() => setColor(c)}>
-          {c}
-        </button>
-      ))}
+        {colors.map((c) => (
+          // key helps React track each item in a list
+          <button key={c} type="button" onClick={() => setColor(c)}>
+            {c}
+          </button>
+        ))}
+      </DemoCard>
 
       <div className="note">
         <strong>What happens on a click:</strong> click, then{" "}
@@ -110,25 +137,27 @@ const RememberingCounter = () => {
 const WhyHooks = () => (
   <div className="example">
     <h3>3. Why we need Hooks (try both counters)</h3>
-    <div className="compare">
-      <div>
-        <span className="badge bad">Plain variable</span>
-        <ForgetfulCounter />
-        <p className="small">
-          Press Add click a few times: the screen stays put while the console
-          climbs. Then press Force a redraw: the screen suddenly jumps to the
-          real number.
-        </p>
+    <DemoCard code={whyHooksCode} trackRender={false}>
+      <div className="compare">
+        <RenderScope className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 pt-10">
+          <span className="badge bad">Plain variable</span>
+          <ForgetfulCounter />
+          <p className="small">
+            Press Add click a few times: the screen stays put while the console
+            climbs. Then press Force a redraw: the screen suddenly jumps to the
+            real number.
+          </p>
+        </RenderScope>
+        <RenderScope className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-5 pt-10">
+          <span className="badge good">useState</span>
+          <RememberingCounter />
+          <p className="small">
+            The screen updates on every click, and the value survives every
+            redraw.
+          </p>
+        </RenderScope>
       </div>
-      <div>
-        <span className="badge good">useState</span>
-        <RememberingCounter />
-        <p className="small">
-          The screen updates on every click, and the value survives every
-          redraw.
-        </p>
-      </div>
-    </div>
+    </DemoCard>
     <div className="note">
       <strong>Two problems solved by one hook:</strong> (1) a variable declared
       inside a component is re-created as 0 on every run, and (2) changing a
