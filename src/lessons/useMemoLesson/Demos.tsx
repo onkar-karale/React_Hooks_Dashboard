@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Callout } from "../../components/ui/Callout";
 import { DemoCard } from "../../components/ui/DemoCard";
 import { RenderScope } from "../../components/ui/RenderBadge";
@@ -49,10 +49,17 @@ function BadPerformanceDemo() {
   const [count, setCount] = useState(0);
   const [todos, setTodos] = useState<string[]>([]);
   const calcRuns = useRef(0);
+  const calcRunsRef = useRef<HTMLElement>(null);
 
   // BAD: Runs on every single render, even when just adding a todo
-  calcRuns.current += 1;
   const calculation = expensiveCalculation(count);
+
+  useLayoutEffect(() => {
+    calcRuns.current += 1;
+    if (calcRunsRef.current) {
+      calcRunsRef.current.textContent = `${calcRuns.current}x`;
+    }
+  });
 
   return (
     <RenderScope className="flex flex-col gap-4 rounded-lg border border-border-subtle border-l-4 border-l-danger bg-surface p-5 pt-10">
@@ -78,7 +85,7 @@ function BadPerformanceDemo() {
 
       <div className="rounded-md border border-border-subtle bg-surface-2 p-3 text-center text-[1.1rem] text-text">
         Result: <strong className="font-mono text-[1.2rem] text-accent">{calculation}</strong> · Math ran:{" "}
-        <strong className="font-mono text-[1.2rem] text-accent">{calcRuns.current}x</strong>
+        <strong ref={calcRunsRef} className="font-mono text-[1.2rem] text-accent">1x</strong>
       </div>
       <Callout tone="warning">
         Notice the math counter increases even when you only click{" "}
@@ -92,11 +99,16 @@ function GoodPerformanceDemo() {
   const [count, setCount] = useState(0);
   const [todos, setTodos] = useState<string[]>([]);
   const calcRuns = useRef(0);
+  const calcRunsRef = useRef<HTMLElement>(null);
 
   // GOOD: Only runs when 'count' changes. Adding a todo is instant.
-  const calculation = useMemo(() => {
+  const calculation = useMemo(() => expensiveCalculation(count), [count]);
+
+  useLayoutEffect(() => {
     calcRuns.current += 1;
-    return expensiveCalculation(count);
+    if (calcRunsRef.current) {
+      calcRunsRef.current.textContent = `${calcRuns.current}x`;
+    }
   }, [count]);
 
   return (
@@ -123,7 +135,7 @@ function GoodPerformanceDemo() {
 
       <div className="rounded-md border border-border-subtle bg-surface-2 p-3 text-center text-[1.1rem] text-text">
         Result: <strong className="font-mono text-[1.2rem] text-accent">{calculation}</strong> · Math ran:{" "}
-        <strong className="font-mono text-[1.2rem] text-accent">{calcRuns.current}x</strong>
+        <strong ref={calcRunsRef} className="font-mono text-[1.2rem] text-accent">1x</strong>
       </div>
       <Callout tone="info">
         Click <strong>Add Todo</strong>: the component re-renders, but the math

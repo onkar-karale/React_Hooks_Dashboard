@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 const TOKEN =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(const|let|return|function|if|else|new|typeof|import|from|export|async|await|true|false|null)\b|\b(useState|useEffect|useRef|useMemo|useCallback|useReducer|useContext)\b|(<\/?[A-Za-z][\w.]*)/g;
@@ -47,13 +47,25 @@ export function CodeBlock({
   highlightLine?: number;
 }) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const lines = code.replace(/\n$/, "").split("\n");
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1400);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1400);
     } catch {
       setCopied(false);
     }

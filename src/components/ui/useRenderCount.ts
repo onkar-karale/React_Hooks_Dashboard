@@ -1,23 +1,25 @@
 import { useLayoutEffect, useRef } from "react";
 
-/** Counts commits of the component that calls it. Does not set state. */
-export function useRenderCount() {
-  const count = useRef(0);
-  count.current += 1;
-  return count.current;
-}
-
-/** Restarts a one-shot glow on the node after the first render. */
-export function useRenderFlash<T extends HTMLElement>(renders: number) {
-  const ref = useRef<T>(null);
+/** Tracks commits of the calling component and updates the badge & flash without extra renders. */
+export function useRenderTracker<T extends HTMLElement>() {
+  const countRef = useRef(0);
+  const targetRef = useRef<T>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node || renders <= 1) return;
+    countRef.current += 1;
+    const count = countRef.current;
+
+    if (badgeRef.current) {
+      badgeRef.current.textContent = `Renders: ${count}`;
+    }
+
+    const node = targetRef.current;
+    if (!node || count <= 1) return;
     node.classList.remove("is-flashing");
     void node.offsetWidth;
     node.classList.add("is-flashing");
-  }, [renders]);
+  });
 
-  return ref;
+  return { targetRef, badgeRef };
 }

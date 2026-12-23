@@ -37,14 +37,14 @@ export default function Understand() {
             <td>Handing the slip to the teller</td>
             <td>
               <strong>Dispatch:</strong> The function you call to send the
-              action[cite: 1].
+              action.
             </td>
           </tr>
           <tr>
             <td>The Rulebook</td>
             <td>
               <strong>Reducer:</strong> A function containing custom state
-              logic[cite: 1]. It decides how state changes based on the action.
+              logic. It decides how state changes based on the action.
             </td>
           </tr>
         </tbody>
@@ -53,14 +53,14 @@ export default function Understand() {
       <div className="note">
         <strong>Why use this?</strong> If you find yourself keeping track of
         multiple pieces of state that rely on complex logic,{" "}
-        <code>useReducer</code> is a lifesaver[cite: 1]. It keeps your
+        <code>useReducer</code> is a lifesaver. It keeps your
         components clean by moving the "how things change" logic outside.
       </div>
 
       <h4>2. Reading the one line of code</h4>
       <p>
         The hook accepts three arguments, though we mostly use the first
-        two[cite: 1].
+        two.
       </p>
 
       <div className="anatomy">
@@ -85,7 +85,7 @@ export default function Understand() {
         </li>
         <li>
           <span className="t-init">initialState</span>: What the state starts as
-          (often an object)[cite: 1].
+          (often an object).
         </li>
       </ul>
     </section>

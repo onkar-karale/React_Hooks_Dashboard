@@ -46,7 +46,7 @@ export default function Understand() {
           <tr>
             <td>The Laminated Card</td>
             <td>
-              <strong>useCallback:</strong> Caches the function[cite: 1] so its
+              <strong>useCallback:</strong> Caches the function so its
               memory address stays exactly the same between renders.
             </td>
           </tr>
@@ -56,7 +56,7 @@ export default function Understand() {
       <h4>2. Reading the one line of code</h4>
       <p>
         The hook accepts two arguments: the function you want to cache, and the
-        rules for when to break the lamination and write a new one[cite: 1].
+        rules for when to break the lamination and write a new one.
       </p>
 
       <div className="anatomy">
@@ -69,7 +69,7 @@ export default function Understand() {
       <ul className="steps">
         <li>
           <span className="t-value">cachedFn</span>: The returned memoized
-          function[cite: 1].
+          function.
         </li>
         <li>
           <strong>callback</strong>: The actual logic you want to save.
@@ -77,7 +77,7 @@ export default function Understand() {
         <li>
           <span className="t-init">dependencies</span>: An array of variables.
           The memoized callback will only change if one of these dependencies
-          changes[cite: 1].
+          changes.
         </li>
       </ul>
     </section>

@@ -1,22 +1,23 @@
-import { memo, type ReactNode } from "react";
-import { useRenderCount, useRenderFlash } from "./useRenderCount";
+import { memo, type ReactNode, type RefObject } from "react";
+import { useRenderTracker } from "./useRenderCount";
 
 export function RenderBadge({
-  count,
+  badgeRef,
   floating = true,
 }: {
-  count: number;
+  badgeRef?: RefObject<HTMLSpanElement | null>;
   floating?: boolean;
 }) {
   return (
     <span
+      ref={badgeRef}
       className={
         floating
           ? "absolute top-2.5 right-2.5 z-10 rounded-full border border-accent/35 bg-code-bg/80 px-2.25 py-[3px] text-[0.72rem] font-bold tracking-[0.02em] text-accent"
           : "static rounded-full border border-accent/35 bg-code-bg/80 px-2.25 py-[3px] text-[0.72rem] font-semibold tracking-[0.02em] text-accent"
       }
     >
-      Renders: {count}
+      Renders: 1
     </span>
   );
 }
@@ -32,15 +33,14 @@ export const RenderScope = memo(function RenderScope({
   className,
   badge = "corner",
 }: RenderScopeProps) {
-  const renders = useRenderCount();
-  const ref = useRenderFlash<HTMLDivElement>(renders);
+  const { targetRef, badgeRef } = useRenderTracker<HTMLDivElement>();
 
   return (
     <div
-      ref={ref}
+      ref={targetRef}
       className={["relative", className].filter(Boolean).join(" ")}
     >
-      <RenderBadge count={renders} floating={badge === "corner"} />
+      <RenderBadge badgeRef={badgeRef} floating={badge === "corner"} />
       {children}
     </div>
   );

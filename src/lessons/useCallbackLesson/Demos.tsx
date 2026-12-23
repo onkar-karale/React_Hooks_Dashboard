@@ -2,10 +2,7 @@ import React, { useCallback, useState } from "react";
 import { Callout } from "../../components/ui/Callout";
 import { DemoCard } from "../../components/ui/DemoCard";
 import { RenderBadge } from "../../components/ui/RenderBadge";
-import {
-  useRenderCount,
-  useRenderFlash,
-} from "../../components/ui/useRenderCount";
+import { useRenderTracker } from "../../components/ui/useRenderCount";
 import {
   VersionToggle,
   type DemoVersion,
@@ -34,12 +31,11 @@ const ChildButton = React.memo(
     text: string;
     type: "bad" | "good";
   }) => {
-    const renders = useRenderCount();
-    const ref = useRenderFlash<HTMLButtonElement>(renders);
+    const { targetRef, badgeRef } = useRenderTracker<HTMLButtonElement>();
 
     return (
       <button
-        ref={ref}
+        ref={targetRef}
         className={`relative !m-0 flex flex-col items-center gap-1.5 overflow-hidden !px-6 !py-3 font-semibold ${
           type === "bad"
             ? "active:!border-danger active:!bg-danger-soft"
@@ -48,7 +44,7 @@ const ChildButton = React.memo(
         onClick={onClick}
       >
         {text}
-        <RenderBadge count={renders} floating={false} />
+        <RenderBadge badgeRef={badgeRef} floating={false} />
       </button>
     );
   },
